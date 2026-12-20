@@ -10,13 +10,23 @@ nginx
 base64 -d /app/logo.png.b64 > /tmp/logo.png
 base64 -d /app/title.png.b64 > /tmp/title.png
 
-# FFmpeg দিয়ে ২৪/৭ লুপ লাইভ স্ট্রিম — 1080p, RS TV লোগো + শিরোনাম
+# মাস্টার প্লেলিস্ট — প্লেয়ার নেট অনুযায়ী 1080p / 720p / 480p বেছে নেবে
+cat > /usr/share/nginx/html/live/stream.m3u8 <<EOF
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080
+1080.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=2800000,RESOLUTION=1280x720
+720.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1300000,RESOLUTION=854x480
+480.m3u8
+EOF
+
+# FFmpeg দিয়ে ২৪/৭ লুপ লাইভ স্ট্রিম — টিভি চ্যানেলের মতো, শুরু থেকে না, লাইভ পয়েন্ট থেকে চলবে
 ffmpeg -re -f concat -safe 0 -protocol_whitelist file,http,https,tcp,tls -stream_loop -1 -i /app/playlist.txt \
   -loop 1 -framerate 30 -i /tmp/logo.png \
   -loop 1 -framerate 30 -i /tmp/title.png \
-  -filter_complex '[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p[base];[1:v]scale=240:-1[logo];[2:v]scale=1920:100[title];[base][logo]overlay=W-w-30:30[wl];[wl][title]overlay=0:H-h[vout]' \
-  -map '[vout]' -map '0:a?' \
-  -c:v libx264 -preset veryfast -b:v 4500k -maxrate 4500k -bufsize 9000k \
-  -c:a aac -b:a 160k -ar 44100 \
-  -f hls -hls_time 4 -hls_list_size 5 -hls_flags delete_segments \
-  /usr/share/nginx/html/live/stream.m3u8
+  -filter_complex '[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p[base];[1:v]scale=240:-1[logo];[2:v]scale=1920:100[title];[base][logo]overlay=W-w-30:30[wl];[wl][title]overlay=0:H-h[comp];[comp]split=3[s1][s2][s3];[s1]copy[v1];[s2]scale=1280:720[v2];[s3]scale=854:480[v3]' \
+  -map '[v1]' -map '0:a?' -c:v libx264 -preset ultrafast -b:v 4500k -maxrate 4500k -bufsize 9000k -c:a aac -b:a 160k -ar 44100 -f hls -hls_time 4 -hls_list_size 5 -hls_flags delete_segments -hls_segment_filename '/usr/share/nginx/html/live/1080_%03d.ts' /usr/share/nginx/html/live/1080.m3u8 \
+  -map '[v2]' -map '0:a?' -c:v libx264 -preset ultrafast -b:v 2500k -maxrate 2500k -bufsize 5000k -c:a aac -b:a 128k -ar 44100 -f hls -hls_time 4 -hls_list_size 5 -hls_flags delete_segments -hls_segment_filename '/usr/share/nginx/html/live/720_%03d.ts' /usr/share/nginx/html/live/720.m3u8 \
+  -map '[v3]' -map '0:a?' -c:v libx264 -preset ultrafast -b:v 1000k -maxrate 1000k -bufsize 2000k -c:a aac -b:a 96k -ar 44100 -f hls -hls_time 4 -hls_list_size 5 -hls_flags delete_segments -hls_segment_filename '/usr/share/nginx/html/live/480_%03d.ts' /usr/share/nginx/html/live/480.m3u8

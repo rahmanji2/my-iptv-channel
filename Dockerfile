@@ -8,6 +8,8 @@ WORKDIR /app
 # ফাইলগুলো কনটেইনারে কপি
 COPY playlist.txt /app/playlist.txt
 COPY start.sh /app/start.sh
+COPY logo.png.b64 /app/logo.png.b64
+COPY title.png.b64 /app/title.png.b64
 RUN chmod +x /app/start.sh
 
 # Nginx কনফিগারেশন

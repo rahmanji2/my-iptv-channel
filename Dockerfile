@@ -10,6 +10,9 @@ COPY playlist.txt /app/playlist.txt
 COPY start.sh /app/start.sh
 COPY logo.png.b64 /app/logo.png.b64
 COPY title.png.b64 /app/title.png.b64
+COPY bar.png.b64 /app/bar.png.b64
+COPY badge.png.b64 /app/badge.png.b64
+COPY ticker.png.b64 /app/ticker.png.b64
 RUN chmod +x /app/start.sh
 
 # Nginx কনফিগারেশন

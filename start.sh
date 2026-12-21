@@ -29,8 +29,8 @@ base64 -d "$ASSET_DIR/font.ttf.b64" > /tmp/font.ttf
 FONT=/tmp/font.ttf
 
 # ঘড়ি + তারিখ প্রতি সেকেন্ডে আপডেট করো (ঢাকা সময়), যেমন: 17:30:00  21 Dec 2026
-date '+%H:%M:%S  %d %b %Y' > /tmp/clock.txt
-( while true; do date '+%H:%M:%S  %d %b %Y' > /tmp/clock.txt; sleep 1; done ) &
+date '+%H:%M:%S' > /tmp/clock.txt
+( while true; do date '+%H:%M:%S' > /tmp/clock.txt; sleep 1; done ) &
 
 # ---------- URL decode + মুভির নাম বের করা ----------
 
@@ -63,7 +63,7 @@ parse_name() {
   _y=$(printf '%s' "$_n" | grep -oE '\([0-9]{4}\)' | head -1)
   if [ -n "$_y" ]; then
     _base=$(printf '%s' "$_n" | sed -E 's/ \([0-9]{4}\)//' | sed -E 's/ *$//')
-    printf '%s %s' "$_base" "$_y"
+    printf '%s' "$_base"
   else
     printf '%s' "$_n"
   fi

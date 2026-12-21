@@ -1,7 +1,9 @@
 FROM alpine:latest
 
-# প্রয়োজনীয় টুল ইনস্টল
-RUN apk update && apk add --no-cache ffmpeg nginx
+# প্রয়োজনীয় টুল ইনস্টল (tzdata — ঢাকা টাইমজোনের জন্য)
+RUN apk update && apk add --no-cache ffmpeg nginx tzdata
+
+ENV TZ=Asia/Dhaka
 
 WORKDIR /app
 
@@ -13,6 +15,7 @@ COPY title.png.b64 /app/title.png.b64
 COPY bar.png.b64 /app/bar.png.b64
 COPY badge.png.b64 /app/badge.png.b64
 COPY ticker.png.b64 /app/ticker.png.b64
+COPY font.ttf.b64 /app/font.ttf.b64
 RUN chmod +x /app/start.sh
 
 # Nginx কনফিগারেশন

@@ -62,7 +62,7 @@ parse_name() {
   _n=$(printf '%s' "$_n" | sed -E -e 's/\(([0-9]{4}) \)/(\1)/' -e 's/ (1080p|720p|2160p|480p).*//' -e 's/ *\((Hindi Dubbed|Hindi Dub)\)//g' -e 's/ *$//')
   _y=$(printf '%s' "$_n" | grep -oE '\([0-9]{4}\)' | head -1)
   if [ -n "$_y" ]; then
-    _base=$(printf '%s' "$_n" | sed -E 's/ \([0-9]{4}\)//' | sed -E 's/ *$//')
+    _base=$(printf '%s' "$_n" | sed -E 's/ \([0-9]{4}\)//' | sed -E 's/ *$//' | sed -E 's/ \(.*//')
     printf '%s' "$_base"
   else
     printf '%s' "$_n"
